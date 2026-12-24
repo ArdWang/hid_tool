@@ -312,10 +312,11 @@ class HidDeviceAndroid extends HidDevice {
 
   Exception _mapException(PlatformException error) {
     if (error.code == 'TIMEOUT') {
-      return TimeoutException(error.message ?? 'Timed out while reading HID report.');
+      return TimeoutException(
+          error.message ?? 'Timed out while reading HID report.');
     }
 
-    return HidException(error.message ?? 'HID operation failed (${error.code}).');
+    return HidException(
+        error.message ?? 'HID operation failed (${error.code}).');
   }
 }
-

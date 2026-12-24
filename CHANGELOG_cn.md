@@ -8,6 +8,19 @@
 
 ---
 
+## [0.1.9] - 2026-12-24
+
+### 修复
+
+- **pub.dev 的 Web / WASM 兼容性提示**：`lib/src/hid_device_events.dart` 之前直接 `import 'dart:io'` 做 `Platform.*` 判断，pub.dev 静态分析因此报告 `Package not compatible with platform Web` 与 `not compatible with runtime wasm`。现在改用 `package:flutter/foundation.dart` 的 `kIsWeb` / `defaultTargetPlatform` 做平台判断，公开库在 Web 上不再触达 `dart:io`。
+
+### 更改
+
+- 使用 `dart format` 重新格式化库与测试源码，消除 pub.dev 静态分析报告的格式问题。
+- 包版本升级到 `0.1.9`；同步更新 `README.md` 与 `README_cn.md` 的版本引用。
+
+---
+
 ## [0.1.8] - 2026-12-24
 
 ### 新增

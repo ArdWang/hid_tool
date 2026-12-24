@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
@@ -123,14 +122,15 @@ class HidDeviceEvents {
         // WebHID device events are delivered by the web platform
         // implementation through emitConnected / emitDisconnected.
         _isListening = true;
-      } else if (Platform.isWindows ||
-          Platform.isMacOS ||
-          Platform.isLinux ||
-          Platform.isAndroid) {
+      } else if (defaultTargetPlatform == TargetPlatform.windows ||
+          defaultTargetPlatform == TargetPlatform.macOS ||
+          defaultTargetPlatform == TargetPlatform.linux ||
+          defaultTargetPlatform == TargetPlatform.android) {
         await _channel.invokeMethod('startListening');
         _isListening = true;
       } else {
-        debugPrint("The current platform is not supported for HID device events.");
+        debugPrint(
+            "The current platform is not supported for HID device events.");
       }
     } on PlatformException catch (e) {
       debugPrint("Error starting HID device event listening: ${e.message}");
@@ -147,10 +147,10 @@ class HidDeviceEvents {
       if (kIsWeb) {
         _lastEventTimes.clear();
         _isListening = false;
-      } else if (Platform.isWindows ||
-          Platform.isMacOS ||
-          Platform.isLinux ||
-          Platform.isAndroid) {
+      } else if (defaultTargetPlatform == TargetPlatform.windows ||
+          defaultTargetPlatform == TargetPlatform.macOS ||
+          defaultTargetPlatform == TargetPlatform.linux ||
+          defaultTargetPlatform == TargetPlatform.android) {
         await _channel.invokeMethod('stopListening');
         _lastEventTimes.clear();
         _isListening = false;

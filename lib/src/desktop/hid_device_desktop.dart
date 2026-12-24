@@ -281,8 +281,7 @@ class HidDeviceDesktop extends HidDevice {
       int result = _hidapi.hid_send_output_report(
           _device, buffer.cast<UnsignedChar>(), bufferSize);
       if (result == -1) {
-        throw HidException(
-            'Failed to send output report of $bufferSize bytes. '
+        throw HidException('Failed to send output report of $bufferSize bytes. '
             'Error: ${_getLastErrorMessage()}');
       }
       // Note: result contains the actual number of bytes written

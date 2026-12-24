@@ -428,9 +428,7 @@ class HidDeviceWeb extends HidDevice {
     // Report ID 占位，实际下发的是 data 本身。WebHID 会校验
     // has_report_id() 与 reportId != 0 是否一致，不一致直接报
     // "Failed to write the report"，所以这里改回 reportId=0 + data 原样。
-    if (reportId != 0 &&
-        !_hasOutputReport(reportId) &&
-        _hasOutputReport(0)) {
+    if (reportId != 0 && !_hasOutputReport(reportId) && _hasOutputReport(0)) {
       targetReportId = 0;
     }
     try {

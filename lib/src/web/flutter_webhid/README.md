@@ -20,5 +20,7 @@ version is 3.2. Two comment-only tweaks keep the 0.3.0 sources compiling there:
   declarations require Dart 3.3+).
 - `asUnmodifiableView()` in `src/input_report_event.dart` carries
   `// ignore: sdk_version_since`.
+- The library files were also run through `dart format` so the package passes
+  pub.dev's formatting checks.
 
 Web builds therefore need Dart 3.3 or later in practice.

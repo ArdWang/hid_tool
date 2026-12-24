@@ -15,7 +15,8 @@ import 'src/hid_device.dart';
 import 'src/device_filter.dart';
 
 // Import web implementation (uses stub on non-web platforms)
-import 'src/web/hid_web.dart' if (dart.library.io) 'src/web/hid_web_stub.dart' as webhid;
+import 'src/web/hid_web.dart' if (dart.library.io) 'src/web/hid_web_stub.dart'
+    as webhid;
 
 class Hid {
   /// Initialize the platform-specific implementation.

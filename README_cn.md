@@ -1,6 +1,6 @@
 # hid_tool
 
-[![pub](https://img.shields.io/badge/pub-0.1.8-blue)](https://pub.dev/packages/hid_tool)
+[![pub](https://img.shields.io/badge/pub-0.1.9-blue)](https://pub.dev/packages/hid_tool)
 [![license: MIT](https://img.shields.io/badge/License-MIT-purple.svg)](https://opensource.org/licenses/MIT)
 
 [English](README.md) | 中文
@@ -88,10 +88,10 @@ Web 平台的实现使用 [flutter_webhid](https://github.com/ph-design/flutter_
 
 ```yaml
 dependencies:
-  hid_tool: ^0.1.8
+  hid_tool: ^0.1.9
 ```
 
-将 `^0.1.8` 替换为插件的最新版本。
+将 `^0.1.9` 替换为插件的最新版本。
 
 ### 步骤 2：安装依赖
 

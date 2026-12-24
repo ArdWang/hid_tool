@@ -8,6 +8,19 @@ This project is a fork/modified version of [hid4flutter](https://github.com/vins
 
 ---
 
+## [0.1.9] - 2026-12-24
+
+### Fixed
+
+- **Web and WASM compatibility on pub.dev**: `lib/src/hid_device_events.dart` imported `dart:io` for `Platform.*` checks, which made pub.dev's static analysis report `Package not compatible with platform Web` and `not compatible with runtime wasm`. Platform detection now uses `kIsWeb` / `defaultTargetPlatform` from `package:flutter/foundation.dart`, so no `dart:io` import is reachable from the package's public library on Web.
+
+### Changed
+
+- Reformatted the library and test sources with `dart format` to clear the formatting issues reported by pub.dev static analysis.
+- Bumped the package version to `0.1.9`; updated `README.md` and `README_cn.md` version references.
+
+---
+
 ## [0.1.8] - 2026-12-24
 
 ### Added

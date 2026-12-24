@@ -3,7 +3,6 @@ import 'package:hid_tool/src/android/hid_device_android.dart';
 import 'package:hid_tool/src/hid_device.dart';
 import 'package:hid_tool/src/hid_platform_interface.dart';
 
-
 class HidAndroid extends HidPlatform {
   static const MethodChannel _channel = MethodChannel('hid_tool');
 

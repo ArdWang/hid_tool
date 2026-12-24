@@ -117,8 +117,8 @@ void main() async {
       0x75, 0x08, //     Report Size (8)
       0x95, 0x02, //     Report Count (2)
       0x81, 0x06, //     Input (Data,Var,Rel,No Wrap,Linear)
-      0xC0,       //   End Collection
-      0xC0,       // End Collection
+      0xC0, //   End Collection
+      0xC0, // End Collection
     ]);
 
     // Note: Our simple parser may not handle all cases perfectly,

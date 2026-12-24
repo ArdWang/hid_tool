@@ -31,6 +31,7 @@ abstract class HidDevice {
   /// Throws an [StateError] if the device is not open.
   /// Throws an [HidException] if the attempt to get the report descriptor fails.
   Future<HidReportDescriptor> getReportDescriptor();
+
   /// Get the HidDevice unique id.
   String get id;
 
