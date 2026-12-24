@@ -30,4 +30,7 @@ build/
 
 # Claude Code related
 .claude/
+
+# WorkBuddy agent workspace (local only, never commit)
+.workbuddy/
 example/pubspec.lock

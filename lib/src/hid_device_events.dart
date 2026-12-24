@@ -99,7 +99,11 @@ class HidDeviceEvents {
     });
 
     try {
-      if (Platform.isWindows ||
+      if (kIsWeb) {
+        // WebHID device events are delivered by the web platform
+        // implementation through emitConnected / emitDisconnected.
+        _isListening = true;
+      } else if (Platform.isWindows ||
           Platform.isMacOS ||
           Platform.isLinux ||
           Platform.isAndroid) {
@@ -120,7 +124,9 @@ class HidDeviceEvents {
     }
 
     try {
-      if (Platform.isWindows ||
+      if (kIsWeb) {
+        _isListening = false;
+      } else if (Platform.isWindows ||
           Platform.isMacOS ||
           Platform.isLinux ||
           Platform.isAndroid) {
@@ -129,6 +135,26 @@ class HidDeviceEvents {
       }
     } on PlatformException catch (e) {
       debugPrint("Error stopping HID device event listening: ${e.message}");
+    }
+  }
+
+  /// Emits a device connected event to [onConnected].
+  ///
+  /// Used by Dart-side platform implementations (such as Web) that receive
+  /// device events without a platform channel.
+  static void emitConnected(HidDeviceEvent event) {
+    if (!_connectedController.isClosed) {
+      _connectedController.add(event);
+    }
+  }
+
+  /// Emits a device disconnected event to [onDisconnected].
+  ///
+  /// Used by Dart-side platform implementations (such as Web) that receive
+  /// device events without a platform channel.
+  static void emitDisconnected(HidDeviceEvent event) {
+    if (!_disconnectedController.isClosed) {
+      _disconnectedController.add(event);
     }
   }
 

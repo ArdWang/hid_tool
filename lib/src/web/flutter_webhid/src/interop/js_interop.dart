@@ -2,15 +2,73 @@
 ///
 /// Small, direct mappings of the browser WebHID interfaces used by the package.
 
+import 'dart:async';
 import 'dart:js_interop';
 import 'dart:typed_data';
+
+@JS('EventTarget')
+extension type JSEventTarget._(JSObject _) implements JSObject {
+  external void addEventListener(String type, JSFunction listener);
+  external void removeEventListener(String type, JSFunction listener);
+}
+
+// Use a JS WeakMap because a JS object can have multiple Dart representations
+// in Wasm. The value may refer back to the key without keeping it alive.
+@JS('WeakMap')
+extension type DeviceCache._(JSObject _) implements JSObject {
+  external factory DeviceCache();
+  external JSBoxedDartObject? get(JSDevice device);
+  external void set(JSDevice device, JSBoxedDartObject value);
+}
+
+/// One DOM listener per broadcast stream, with deterministic detachment.
+class HidEventStream<T> {
+  late final StreamController<T> _controller;
+  late final void Function() _detach;
+
+  HidEventStream(JSEventTarget target, String type, T Function(JSObject) wrap,
+      {void Function()? onListeningChanged}) {
+    final listener = ((JSObject event) {
+      if (_controller.isClosed) return;
+      try {
+        _controller.add(wrap(event));
+      } catch (error, stack) {
+        _controller.addError(error, stack);
+      }
+    }).toJS;
+    var attached = false;
+    _detach = () {
+      if (!attached) return;
+      attached = false;
+      target.removeEventListener(type, listener);
+      onListeningChanged?.call();
+    };
+    _controller = StreamController<T>.broadcast(
+      onListen: () {
+        target.addEventListener(type, listener);
+        attached = true;
+        onListeningChanged?.call();
+      },
+      onCancel: _detach,
+    );
+  }
+
+  bool get hasListener => _controller.hasListener;
+  Stream<T> get stream => _controller.stream;
+
+  void close() {
+    // A paused subscriber can delay done indefinitely. Never block USB teardown.
+    _detach();
+    unawaited(_controller.close());
+  }
+}
 
 /// JavaScript HID interface (navigator.hid).
 ///
 /// Provides methods for requesting HID devices and retrieving previously authorized devices.
-/// See: https://wicg.github.io/webhid/#dom-hid
+/// See https://hid.spec.whatwg.org/#hid
 @JS('HID')
-extension type JSHid._(JSObject _) implements JSObject {
+extension type JSHid._(JSObject _) implements JSEventTarget {
   /// Requests access to HID devices matching the provided filters.
   ///
   /// Shows a permission prompt to the user with devices matching the filters.
@@ -20,36 +78,14 @@ extension type JSHid._(JSObject _) implements JSObject {
   /// Returns a promise that resolves with an array of HID devices
   /// the origin has been granted access to.
   external JSPromise<JSArray<JSDevice>> getDevices();
-
-  /// Event handler for when a device is connected.
-  external set onconnect(JSFunction? handler);
-  external JSFunction? get onconnect;
-
-  /// Event handler for when a device is disconnected.
-  external set ondisconnect(JSFunction? handler);
-  external JSFunction? get ondisconnect;
-
-  /// Adds an event listener for the specified event type.
-  external void addEventListener(
-    String type,
-    JSFunction listener, [
-    JSAny options,
-  ]);
-
-  /// Removes an event listener for the specified event type.
-  external void removeEventListener(
-    String type,
-    JSFunction listener, [
-    JSAny options,
-  ]);
 }
 
 /// JavaScript Device interface.
 ///
 /// Represents a connected HID device and provides methods for communication.
-/// See: https://wicg.github.io/webhid/#device-usage
-@JS('Device')
-extension type JSDevice._(JSObject _) implements JSObject {
+/// See https://hid.spec.whatwg.org/#hiddevice
+@JS('HIDDevice')
+extension type JSDevice._(JSObject _) implements JSEventTarget {
   /// Whether the device is currently open for communication.
   external bool get opened;
 
@@ -84,7 +120,7 @@ extension type JSDevice._(JSObject _) implements JSObject {
   ///
   /// [reportId] The report ID, or 0 if the device does not use report IDs.
   /// [data] The report data as a BufferSource.
-  external JSPromise<JSAny?> sendReport(int reportId, JSArrayBuffer data);
+  external JSPromise<JSAny?> sendReport(int reportId, JSUint8Array data);
 
   /// Sends a feature report to the device.
   ///
@@ -92,7 +128,7 @@ extension type JSDevice._(JSObject _) implements JSObject {
   /// [data] The report data as a BufferSource.
   external JSPromise<JSAny?> sendFeatureReport(
     int reportId,
-    JSArrayBuffer data,
+    JSUint8Array data,
   );
 
   /// Receives a feature report from the device.
@@ -100,31 +136,13 @@ extension type JSDevice._(JSObject _) implements JSObject {
   /// [reportId] The report ID, or 0 if the device does not use report IDs.
   /// Returns a promise that resolves with the report data.
   external JSPromise<JSDataView> receiveFeatureReport(int reportId);
-
-  /// Event handler for input reports.
-  external set oninputreport(JSFunction? handler);
-  external JSFunction? get oninputreport;
-
-  /// Adds an event listener for the specified event type.
-  external void addEventListener(
-    String type,
-    JSFunction listener, [
-    JSAny options,
-  ]);
-
-  /// Removes an event listener for the specified event type.
-  external void removeEventListener(
-    String type,
-    JSFunction listener, [
-    JSAny options,
-  ]);
 }
 
 /// JavaScript ConnectionEvent interface.
 ///
 /// Fired when a HID device is connected or disconnected.
-/// See: https://wicg.github.io/webhid/#dom-ConnectionEvent
-@JS('ConnectionEvent')
+/// See https://hid.spec.whatwg.org/#hidconnectionevent
+@JS('HIDConnectionEvent')
 extension type JSConnectionEvent._(JSObject _) implements JSObject {
   /// The device that was connected or disconnected.
   external JSDevice get device;
@@ -136,8 +154,8 @@ extension type JSConnectionEvent._(JSObject _) implements JSObject {
 /// JavaScript InputReportEvent interface.
 ///
 /// Fired when an input report is received from a HID device.
-/// See: https://wicg.github.io/webhid/#dom-InputReportEvent
-@JS('InputReportEvent')
+/// See https://hid.spec.whatwg.org/#hidinputreportevent
+@JS('HIDInputReportEvent')
 extension type JSInputReportEvent._(JSObject _) implements JSObject {
   /// The device that sent the report.
   external JSDevice get device;
@@ -152,7 +170,7 @@ extension type JSInputReportEvent._(JSObject _) implements JSObject {
 /// JavaScript RequestOptions.
 ///
 /// Options for requesting HID devices.
-/// See: https://wicg.github.io/webhid/#dom-RequestOptions
+/// See https://hid.spec.whatwg.org/#dictdef-hiddevicerequestoptions
 extension type JSRequestOptions._(JSObject _) implements JSObject {
   external factory JSRequestOptions({
     JSArray<JSDeviceFilter>? filters,
@@ -166,7 +184,7 @@ extension type JSRequestOptions._(JSObject _) implements JSObject {
 /// JavaScript DeviceFilter.
 ///
 /// Filter criteria for HID device requests.
-/// See: https://wicg.github.io/webhid/#dom-DeviceFilter
+/// See https://hid.spec.whatwg.org/#dictdef-hiddevicefilter
 extension type JSDeviceFilter._(JSObject _) implements JSObject {
   external factory JSDeviceFilter({
     int? vendorId,
@@ -184,13 +202,13 @@ extension type JSDeviceFilter._(JSObject _) implements JSObject {
 /// JavaScript CollectionInfo.
 ///
 /// Information about a HID collection within a device.
-/// See: https://wicg.github.io/webhid/#dom-CollectionInfo
+/// See https://hid.spec.whatwg.org/#dictdef-hidcollectioninfo
 extension type JSCollectionInfo._(JSObject _) implements JSObject {
   /// The usage page of the collection.
-  external int? get usagePage;
+  external int get usagePage;
 
   /// The usage of the collection.
-  external int? get usage;
+  external int get usage;
 
   /// The collection type.
   external int get type;
@@ -211,7 +229,7 @@ extension type JSCollectionInfo._(JSObject _) implements JSObject {
 /// JavaScript ReportInfo.
 ///
 /// Information about a HID report.
-/// See: https://wicg.github.io/webhid/#dom-ReportInfo
+/// See https://hid.spec.whatwg.org/#dictdef-hidreportinfo
 extension type JSReportInfo._(JSObject _) implements JSObject {
   /// The report ID, or 0 if the device does not use report IDs.
   external int get reportId;
@@ -223,7 +241,7 @@ extension type JSReportInfo._(JSObject _) implements JSObject {
 /// JavaScript ReportItem.
 ///
 /// Information about an item in a HID report.
-/// See: https://wicg.github.io/webhid/#dom-ReportItem
+/// See https://hid.spec.whatwg.org/#dictdef-hidreportitem
 extension type JSReportItem._(JSObject _) implements JSObject {
   /// Whether the item is an array.
   external bool get isArray;
@@ -245,9 +263,6 @@ extension type JSReportItem._(JSObject _) implements JSObject {
 
   /// Whether the item is absolute.
   external bool get isAbsolute;
-
-  /// The usage page of the report item.
-  external int? get usagePage;
 
   /// Whether the item wraps around.
   external bool get wrap;
@@ -313,10 +328,6 @@ extension type JSReportItem._(JSObject _) implements JSObject {
   external JSArray<JSString>? get strings;
 }
 
-/// Extension to access the HID interface from the Navigator.
-@JS()
-external JSHid get hid;
-
 /// Helper extension for JSDataView to access buffer properties.
 extension JSDataViewExt on JSDataView {
   /// Gets the buffer from the DataView.
@@ -328,17 +339,9 @@ extension JSDataViewExt on JSDataView {
   /// Gets the byte length.
   external JSNumber get byteLength;
 
-  /// Gets an unsigned 8-bit integer at the specified offset.
-  external JSNumber getUint8(JSNumber byteOffset);
-
-  /// Efficiently converts JSDataView to Uint8List using the underlying buffer.
-  Uint8List toUint8List() {
-    final offset = byteOffset.toDartInt;
-    final length = byteLength.toDartInt;
-    final uint8List = buffer.toDart.asUint8List();
-    // Return a view of the specific range
-    return Uint8List.view(uint8List.buffer, offset, length);
-  }
+  /// Never include padding on either side of the browser's DataView.
+  Uint8List toUint8List() => Uint8List.fromList(
+      buffer.toDart.asUint8List(byteOffset.toDartInt, byteLength.toDartInt));
 }
 
 /// Extension for Navigator to access HID.
@@ -348,6 +351,7 @@ external JSObject get _navigator;
 /// Extension for JSObject to get properties.
 extension JSObjectProperties on JSObject {
   external JSAny? operator [](String property);
+  bool hasMethod(String name) => this[name]?.typeofEquals('function') ?? false;
 }
 
 /// Gets the HID interface from the navigator.
@@ -370,22 +374,4 @@ extension type JSDOMException._(JSObject _) implements JSObject {
 
   /// The message describing the exception.
   external String? get message;
-}
-
-/// Utility functions for converting between Dart and JavaScript types.
-extension JSArrayBufferExt on JSArrayBuffer {
-  /// Converts a JavaScript ArrayBuffer to a Dart Uint8List.
-  Uint8List toUint8List() {
-    return toDart.asUint8List();
-  }
-}
-
-/// Extension to convert Dart typed data to JavaScript ArrayBuffer.
-extension Uint8ListToJSArrayBuffer on Uint8List {
-  /// Converts a Dart Uint8List to a JavaScript ArrayBuffer.
-  JSArrayBuffer toJSArrayBuffer() {
-    // Convert Uint8List to JSUint8Array first, then get its buffer
-    final jsUint8Array = toJS;
-    return jsUint8Array.toDart.buffer.toJS;
-  }
 }

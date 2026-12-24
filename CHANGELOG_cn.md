@@ -8,6 +8,21 @@
 
 ---
 
+## [未发布]
+
+### 更改
+
+- **更新 WebHID 绑定为内嵌的 flutter_webhid 0.3.0**：用 `flutter_webhid` 0.3.0（发布于 2026-12-22，MIT）的原始源码替换了此前改写的绑定（移除 `lib/src/web/interop/`、`lib/src/web/types/`、`lib/src/web/utils/`、`lib/src/web/hid_stub.dart`），内嵌在 `lib/src/web/flutter_webhid/`；`lib/src/web/hid_web.dart` 改为基于其 `WebHID`/`Device` API 适配。
+  - Web 端设备连接/断开事件会在 `Hid.startListening()` 时转发到 `HidDeviceEvents`（`onConnected`/`onDisconnected`）；`HidDeviceEvents` 在 Web 上不再访问 `dart:io` 的 `Platform`。
+  - `getDevices()` 现在也会应用 `usagePage`/`usage` 过滤；`HidDevice.usagePage`/`usage` 返回设备主 collection 的值，不再恒为 `0`。
+  - 报告读写遵循 0.3.0 的字节约定（`sendReport(reportId, data)`、`sendFeatureReport(reportId, data)`、`receiveFeatureReport(reportId)`）；`receiveReport()` 从输入流收集 `reportLength` 字节；`InputReportEvent` 的数据为只读快照。
+  - WebHID 错误映射为 `HidException`（权限拒绝、设备未找到、不支持、状态无效、网络、安全、中止）。
+- 从 `pubspec.yaml` 移除不再使用的 `web: ^1.1.0` 依赖（内嵌的 0.3.0 绑定只使用 `dart:js_interop`）。
+- `lib/src/platform_imports.dart` 改用 `dart.library.io` 条件，使 Wasm web 构建选择平台桩而不是桌面端的 `dart:ffi` 实现。
+- 更新 `README.md` 与 `README_cn.md` 中的 WebHID 实现说明。
+
+---
+
 ## [0.0.9] - 2026-04-16
 
 ### 新增

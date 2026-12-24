@@ -129,9 +129,8 @@ class ReportItem {
   /// Creates a [ReportItem] from a JavaScript ReportItem object.
   factory ReportItem.fromJS(JSReportItem jsItem) {
     final jsUsages = jsItem.usages;
-    final usagesList = jsUsages?.toDart
-        .map((usage) => usage.toDartInt)
-        .toList();
+    final usagesList =
+        jsUsages?.toDart.map((usage) => usage.toDartInt).toList();
 
     final jsStrings = jsItem.strings;
     final stringsList = jsStrings?.toDart.map((str) => str.toDart).toList();

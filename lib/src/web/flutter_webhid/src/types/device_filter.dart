@@ -1,23 +1,25 @@
-/// HID device filter.
-///
-/// Holds optional filter fields used when requesting devices.
-
 import 'dart:js_interop';
+
 import '../interop/js_interop.dart';
 
+/// One WebHID device filter. Each field is an unsigned 16-bit value.
+///
+/// A request must include [vendorId] with [productId] and [usagePage] with
+/// [usage]. RequestOptions checks these combinations when building the request.
 class DeviceFilter {
-  /// The USB vendor ID (unsigned long). Must be between 0 and 4294967295 (0xFFFFFFFF).
+  /// The USB vendor ID.
   final int? vendorId;
 
-  /// The USB product ID (unsigned short). Must be between 0 and 65535 (0xFFFF).
+  /// The USB product ID.
   final int? productId;
 
-  /// The HID usage page (unsigned short). Must be between 0 and 65535 (0xFFFF).
+  /// The HID usage page.
   final int? usagePage;
 
-  /// The HID usage (unsigned short). Must be between 0 and 65535 (0xFFFF).
+  /// The HID usage on [usagePage].
   final int? usage;
 
+  /// Throws [ArgumentError] for values outside the range 0 through 65535.
   DeviceFilter({this.vendorId, this.productId, this.usagePage, this.usage}) {
     _validateRange(vendorId, 'vendorId');
     _validateRange(productId, 'productId');
@@ -25,13 +27,9 @@ class DeviceFilter {
     _validateRange(usage, 'usage');
   }
 
-  void _validateRange(int? value, String name) {
-    if (value == null) {
-      return;
-    }
-    final max = name == 'vendorId' ? 0xFFFFFFFF : 0xFFFF;
-    if (value < 0 || value > max) {
-      throw ArgumentError('$name must be between 0 and $max, got $value');
+  static void _validateRange(int? value, String name) {
+    if (value != null && (value < 0 || value > 0xffff)) {
+      throw ArgumentError.value(value, name, 'must be between 0 and 65535');
     }
   }
 

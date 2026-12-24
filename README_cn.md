@@ -47,7 +47,7 @@
 
 ### WebHID 实现
 
-Web 平台的实现基于 [flutter_webhid](https://github.com/ph-design/flutter_webhid) by ph-design。我们使用 dart:js_interop 适配了他们的优秀 WebHID API 绑定，以便在 hid_tool 中使用。
+Web 平台的实现使用 [flutter_webhid](https://github.com/ph-design/flutter_webhid) by ph-design。`flutter_webhid` 0.3.0 的源码（含其 MIT [`LICENSE`](lib/src/web/flutter_webhid/LICENSE)）已原样内嵌在 [`lib/src/web/flutter_webhid/`](lib/src/web/flutter_webhid/)，`lib/src/web/hid_web.dart` 在其之上做了 hid_tool 的适配。其基于 `dart:js_interop` 的 WebHID 绑定同时支持 JavaScript 与 WebAssembly 构建。
 
 WebHID 项目地址：[https://github.com/ph-design/flutter_webhid](https://github.com/ph-design/flutter_webhid)
 
@@ -69,7 +69,7 @@ WebHID 项目地址：[https://github.com/ph-design/flutter_webhid](https://gith
 
 - **桌面平台**（Windows/macOS/Linux）通过 [hidapi](https://github.com/libusb/hidapi)（版本 0.15.0）和 Dart FFI 实现。
 - **Android** 通过 MethodChannel 和 Android USB HID API 实现。
-- **Web** 通过 [WebHID API](https://wicg.github.io/webhid/) 和 dart:js_interop 实现。
+- **Web** 通过内嵌的 [flutter_webhid](https://pub.dev/packages/flutter_webhid) 0.3.0 绑定（`dart:js_interop`，支持 JavaScript 与 Wasm 构建）使用 [WebHID API](https://wicg.github.io/webhid/)。
 
 ### 当前暂不支持
 

@@ -47,7 +47,7 @@ Original Project: [https://github.com/vinsfortunato/hid4flutter](https://github.
 
 ### WebHID Implementation
 
-The Web platform implementation is based on [flutter_webhid](https://github.com/ph-design/flutter_webhid) by ph-design. We adapted their excellent WebHID API bindings using dart:js_interop for use in hid_tool.
+The Web platform implementation uses [flutter_webhid](https://github.com/ph-design/flutter_webhid) by ph-design. The `flutter_webhid` 0.3.0 sources (including its MIT [`LICENSE`](lib/src/web/flutter_webhid/LICENSE)) are vendored unmodified under [`lib/src/web/flutter_webhid/`](lib/src/web/flutter_webhid/), and `lib/src/web/hid_web.dart` wraps them for hid_tool. Their `dart:js_interop`-based WebHID bindings work in both JavaScript and WebAssembly builds.
 
 WebHID Project: [https://github.com/ph-design/flutter_webhid](https://github.com/ph-design/flutter_webhid)
 
@@ -69,7 +69,7 @@ Contributions are welcome! Feel free to submit issues and pull requests to help 
 
 - **Desktop platforms** (Windows/macOS/Linux) use [hidapi](https://github.com/libusb/hidapi) (version 0.15.0) via Dart FFI.
 - **Android** uses MethodChannel with the Android USB HID APIs.
-- **Web** uses the [WebHID API](https://wicg.github.io/webhid/) via dart:js_interop.
+- **Web** uses the [WebHID API](https://wicg.github.io/webhid/) through the vendored [flutter_webhid](https://pub.dev/packages/flutter_webhid) 0.3.0 bindings (`dart:js_interop`, JavaScript and Wasm builds).
 
 ### Currently Not Supported
 

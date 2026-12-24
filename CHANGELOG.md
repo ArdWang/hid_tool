@@ -8,6 +8,21 @@ This project is a fork/modified version of [hid4flutter](https://github.com/vins
 
 ---
 
+## [Unreleased]
+
+### Changed
+
+- **WebHID bindings updated to vendored flutter_webhid 0.3.0**: replaced the previously adapted bindings (`lib/src/web/interop/`, `lib/src/web/types/`, `lib/src/web/utils/`, `lib/src/web/hid_stub.dart` removed) with the unmodified `flutter_webhid` 0.3.0 sources (published 2026-12-22, MIT) vendored under `lib/src/web/flutter_webhid/`. `lib/src/web/hid_web.dart` now wraps its `WebHID`/`Device` API.
+  - Web device connect/disconnect events are forwarded into `HidDeviceEvents` (`onConnected`/`onDisconnected`) when `Hid.startListening()` is called; `HidDeviceEvents` no longer touches `dart:io` `Platform` on web.
+  - `getDevices()` now also honours the `usagePage`/`usage` filters, and `HidDevice.usagePage`/`usage` report the device's primary collection values instead of always `0`.
+  - Report writes/reads follow the 0.3.0 byte contracts (`sendReport(reportId, data)`, `sendFeatureReport(reportId, data)`, `receiveFeatureReport(reportId)`); `receiveReport()` collects `reportLength` bytes from the input stream; `InputReportEvent` payloads are read-only snapshots.
+  - WebHID errors are mapped to `HidException` (permission denied, device not found, not supported, invalid state, network, security, aborted).
+- Removed the unused `web: ^1.1.0` dependency from `pubspec.yaml` (the vendored 0.3.0 bindings use `dart:js_interop` only).
+- `lib/src/platform_imports.dart` now uses `dart.library.io` conditions so Wasm web builds pick the platform stubs instead of the desktop `dart:ffi` implementation.
+- Updated `README.md` and `README_cn.md` WebHID implementation notes.
+
+---
+
 ## [0.1.0] - 2026-04-21
 
 ### Added

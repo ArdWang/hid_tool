@@ -89,8 +89,8 @@ class CollectionInfo {
         .toList();
 
     return CollectionInfo(
-      usagePage: jsCollection.usagePage ?? 0,
-      usage: jsCollection.usage ?? 0,
+      usagePage: jsCollection.usagePage,
+      usage: jsCollection.usage,
       type: jsCollection.type,
       children: childrenList,
       inputReports: inputReportsList,
