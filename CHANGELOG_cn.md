@@ -8,6 +8,30 @@
 
 ---
 
+## [0.1.8] - 2026-12-24
+
+### 新增
+
+- **恢复 Web 平台支持（WebHID）**：0.1.3 中移除的 Web 平台回来了，基于内嵌的 [flutter_webhid](https://github.com/ph-design/flutter_webhid) 0.3.0 绑定重写。感谢 [ph-design](https://github.com/ph-design) 提供的优秀 WebHID API 绑定。
+  - `Hid.requestDevice()` 与 `Hid.isWebHIDSupported`（仅 Web）恢复可用，同时恢复 `HidWeb` 平台实现与 `DeviceFilter` 过滤器。
+  - Web 设备支持枚举（`Hid.getDevices()`，支持 `vendorId`/`productId`/`usagePage`/`usage` 过滤）、打开/关闭、输入/输出/功能报告（`sendReport`、`sendOutputReport`、`sendFeatureReport`、`receiveFeatureReport`、`receiveReport`、`inputStream`）以及 `getReportDescriptor()`；`usagePage`/`usage` 取自设备的 HID collection。
+  - `Hid.startListening()` 会把 WebHID 的连接/断开事件转发到 `HidDeviceEvents.onConnected` / `onDisconnected`（与桌面端相同的 300ms 防抖）。
+  - WebHID 错误映射为 `HidException`（权限、设备未找到、不支持、状态无效、网络、安全、中止）。
+  - `flutter_webhid` 0.3.0 源码内嵌于 `lib/src/web/flutter_webhid/`（含 MIT 许可证），由 `lib/src/web/hid_web.dart` 适配；同时支持 JavaScript 与 Wasm 构建。
+- `pubspec.yaml` 重新声明 `web` 平台（并加入 `flutter_web_plugins` 依赖），示例应用也加入 Web 支持（`example/web/`，Web 上显示「Request Device Access」按钮）。
+- `README.md` / `README_cn.md` 补充 Web 文档，并在致谢中加入 [ph-design/flutter_webhid](https://github.com/ph-design/flutter_webhid)。
+
+### 更改
+
+- 重新加入平台桩文件（`hid_web_stub.dart`、`hid_desktop_stub.dart`、`hid_android_stub.dart`）；`lib/src/platform_imports.dart` 的平台导出改用 `dart.library.io` 条件，使 JS 与 Wasm web 构建选择桩实现而不是桌面端的 `dart:ffi` 代码。
+- 包版本升级到 `0.1.8`；同步更新 `README.md` / `README_cn.md` 的版本引用。
+
+### 说明
+
+- `environment.sdk` 仍保持 `>=3.2.0`，但 Web 实现使用了 `extension type` / `dart:js_interop`，编译 Web 端实际需要 Dart 3.3+（内嵌的 interop 文件通过 `// @dart=3.3` 声明）。
+
+---
+
 ## [0.1.7] - 2026-11-19
 
 ### 修复

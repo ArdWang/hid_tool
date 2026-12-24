@@ -8,6 +8,30 @@ This project is a fork/modified version of [hid4flutter](https://github.com/vins
 
 ---
 
+## [0.1.8] - 2026-12-24
+
+### Added
+
+- **Web platform support (WebHID, restored)**: The Web platform removed in 0.1.3 is back, rebuilt on the vendored [flutter_webhid](https://github.com/ph-design/flutter_webhid) 0.3.0 bindings. Thanks to [ph-design](https://github.com/ph-design) for the excellent WebHID API bindings.
+  - `Hid.requestDevice()` and `Hid.isWebHIDSupported` (web-only) are available again, along with the `HidWeb` platform implementation and `DeviceFilter` filters.
+  - Web devices support enumeration (`Hid.getDevices()` with `vendorId`/`productId`/`usagePage`/`usage` filters), open/close, input/output/feature reports (`sendReport`, `sendOutputReport`, `sendFeatureReport`, `receiveFeatureReport`, `receiveReport`, `inputStream`) and `getReportDescriptor()`; `usagePage`/`usage` come from the device's HID collections.
+  - `Hid.startListening()` forwards WebHID connect/disconnect events to `HidDeviceEvents.onConnected` / `onDisconnected` (with the same 300 ms debounce as desktop).
+  - WebHID errors are mapped to `HidException` (permission, not found, unsupported, invalid state, network, security, abort).
+  - The `flutter_webhid` 0.3.0 sources are vendored under `lib/src/web/flutter_webhid/` (MIT license included) and wrapped by `lib/src/web/hid_web.dart`; they work in both JavaScript and Wasm web builds.
+- Added the `web` platform to `pubspec.yaml` (with `flutter_web_plugins`) and web support to the example app (`example/web/`, "Request Device Access" button on Web).
+- Added Web documentation to `README.md` / `README_cn.md`, including the acknowledgement for [ph-design/flutter_webhid](https://github.com/ph-design/flutter_webhid).
+
+### Changed
+
+- Re-added the platform stubs (`hid_web_stub.dart`, `hid_desktop_stub.dart`, `hid_android_stub.dart`); platform exports in `lib/src/platform_imports.dart` now use `dart.library.io` conditions so JS and Wasm web builds pick the stubs instead of desktop `dart:ffi` code.
+- Bumped the package version to `0.1.8`; updated `README.md` and `README_cn.md` version references.
+
+### Notes
+
+- `environment.sdk` stays `>=3.2.0`, but the web implementation uses `extension type` / `dart:js_interop` and needs Dart 3.3+ to compile for Web (the vendored interop file opts in with `// @dart=3.3`).
+
+---
+
 ## [0.1.7] - 2026-11-19
 
 ### Fixed

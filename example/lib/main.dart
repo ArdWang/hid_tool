@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:hid_tool/hid_tool.dart';
 
@@ -84,6 +85,23 @@ class DeviceListScreenState extends State<DeviceListScreen> {
     });
   }
 
+  /// Request device access from the user (Web only).
+  Future<void> _requestDevice() async {
+    if (!kIsWeb) return;
+
+    try {
+      _addLog('Requesting device access...');
+      // On web, we need to request device access first.
+      final webDevices = await Hid.requestDevice();
+      if (webDevices.isNotEmpty) {
+        _addLog('Granted access to ${webDevices.length} device(s)');
+        await _loadConnectedDevices();
+      }
+    } catch (e) {
+      _addLog('Error requesting device: $e');
+    }
+  }
+
   Future<void> _startListening() async {
     if (isListening) return;
 
@@ -165,6 +183,12 @@ class DeviceListScreenState extends State<DeviceListScreen> {
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: const Text('HID Tool Example'),
         actions: [
+          if (kIsWeb)
+            IconButton(
+              icon: const Icon(Icons.add_circle),
+              tooltip: 'Request Device Access',
+              onPressed: _requestDevice,
+            ),
           IconButton(
             icon: Icon(isListening ? Icons.stop_circle : Icons.play_circle),
             tooltip:
